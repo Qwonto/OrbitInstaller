@@ -32,8 +32,8 @@ use windows_sys::{
 const POLL: usize = 7;
 const MOUSE_LEAVE: u32 = 0x02a3;
 const STYLE: u32 = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-const TITLE: *const u16 = w!("Orbit Installer");
-const CLASS: *const u16 = w!("OrbitPackagePicker100");
+const TITLE: *const u16 = w!("Orbit Installer 1.1.0");
+const CLASS: *const u16 = w!("OrbitPackagePicker110");
 struct App {
     view: View,
     renderer: Renderer,
@@ -150,11 +150,16 @@ fn hover(hwnd: HWND, hit: Option<Hit>) {
 fn key(hwnd: HWND, k: u16) {
     let shift = unsafe { GetKeyState(VK_SHIFT as i32) } < 0;
     let action = app(|a| {
+        // Do not let a keyboard selection between mouse-down and
+        // mouse-up redirect an in-flight click to a different package.
+        a.pressed = None;
         let v = &mut a.view;
         match k {
             VK_TAB => v.tab(shift),
             VK_UP | VK_LEFT => v.choose(v.selected.saturating_sub(1)),
             VK_DOWN | VK_RIGHT => v.choose(v.selected + 1),
+            VK_PRIOR => return v.activate(Some(Hit::Previous)),
+            VK_NEXT => return v.activate(Some(Hit::Next)),
             VK_HOME => v.choose(0),
             VK_END => v.choose(v.packages.len() - 1),
             VK_RETURN | VK_SPACE => return v.activate(v.focus),
@@ -279,6 +284,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                         let action = app(|a| a.view.activate(hit));
                         apply(hwnd, action);
                     }
+                }
+            }
+            WM_MOUSEWHEEL => {
+                let delta = (w >> 16) as i16;
+                if delta != 0 && app(|a| a.pressed.is_none() && a.view.wheel(delta)) {
+                    redraw(hwnd);
                 }
             }
             WM_CAPTURECHANGED => app(|a| a.pressed = None),

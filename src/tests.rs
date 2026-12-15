@@ -21,6 +21,11 @@ fn preview() {
         );
         std::fs::create_dir_all("qa").unwrap();
         r.write_png("qa/preview.png");
+        for start in (ui::PAGE..PACKAGES.len()).step_by(ui::PAGE) {
+            v.choose(start);
+            r.render(&v);
+            r.write_png(&format!("qa/tools-{}.png", start / ui::PAGE));
+        }
         v.choose(2);
         v.activate(Some(Hit::Launch));
         r.render(&v);
@@ -103,4 +108,117 @@ fn locked_build_matches_catalog() {
         }
         assert!(catalog::matches_payload(p.bytes, &p.digest));
     }
+}
+
+#[test]
+fn shipped_catalog_all_rows_and_pages() {
+    let mut v = View::new(test_packages());
+    let pages = PACKAGES.len().div_ceil(ui::PAGE);
+    for page in 0..pages {
+        let start = page * ui::PAGE;
+        let end = (start + ui::PAGE).min(PACKAGES.len());
+        assert_eq!(v.selected, start);
+        assert_eq!(v.hit(pos2(855., 43.)), (page > 0).then_some(Hit::Previous));
+        assert_eq!(
+            v.hit(pos2(895., 43.)),
+            (page + 1 < pages).then_some(Hit::Next)
+        );
+        for row in 0..ui::PAGE {
+            let item = start + row;
+            let hit = v.hit(pos2(500., 131. + 84. * row as f32));
+            assert_eq!(hit, (item < end).then_some(Hit::Entry(item)));
+            if item >= end {
+                continue;
+            }
+            assert_eq!(v.activate(hit), ResultAction::None);
+            assert_eq!(v.selected, item);
+            if item >= 4 {
+                assert_eq!(PACKAGES[item].icon, "app");
+                assert_eq!(v.activate(Some(Hit::Launch)), ResultAction::Open(item));
+                assert_eq!(v.activate(Some(Hit::Previous)), ResultAction::None);
+                assert_eq!(v.selected, item);
+                v.change_status(State::Closed);
+            }
+        }
+        assert_eq!(v.activate(Some(Hit::Next)), ResultAction::None);
+    }
+    assert_eq!(v.selected, PACKAGES.len() - 1);
+    for page in (0..pages - 1).rev() {
+        assert_eq!(v.activate(Some(Hit::Previous)), ResultAction::None);
+        assert_eq!(v.selected, page * ui::PAGE);
+    }
+}
+
+#[test]
+fn modal_navigation_cannot_change_package() {
+    let mut v = View::new(test_packages());
+    v.choose(2);
+    assert_eq!(v.activate(Some(Hit::Launch)), ResultAction::None);
+    for h in [Hit::Next, Hit::Previous, Hit::Entry(0)] {
+        assert_eq!(v.activate(Some(h)), ResultAction::None);
+        assert!(v.confirm);
+        assert_eq!(v.selected, 2);
+    }
+    assert_eq!(v.activate(Some(Hit::Back)), ResultAction::None);
+    assert!(!v.confirm);
+    assert_eq!(v.selected, 2);
+}
+
+#[test]
+fn pagination_never_opens_on_hidden_or_disabled_controls() {
+    let mut v = View::new(test_packages());
+    for idx in 0..PACKAGES.len() {
+        v.choose(idx);
+        let mut cycle = Vec::new();
+        let initial = v.focus;
+        for _ in 0..ui::PAGE + 4 {
+            cycle.push(v.focus.unwrap());
+            v.tab(false);
+            if v.focus == initial {
+                break;
+            }
+        }
+        assert_eq!(v.focus, initial);
+        assert_eq!(cycle.contains(&Hit::Previous), idx >= ui::PAGE);
+        assert_eq!(
+            cycle.contains(&Hit::Next),
+            (idx / ui::PAGE + 1) * ui::PAGE < PACKAGES.len()
+        );
+        assert_eq!(cycle.iter().filter(|h| **h == Hit::Launch).count(), 1);
+        for h in cycle {
+            if let Hit::Entry(row) = h {
+                assert_eq!(row / ui::PAGE, idx / ui::PAGE);
+                assert!(row < PACKAGES.len());
+            }
+        }
+    }
+}
+
+#[test]
+fn precision_scroll_respects_detents_and_modal_lock() {
+    let mut v = View::new(test_packages());
+    assert!(!v.wheel(120));
+    assert!(!v.wheel(-40));
+    assert!(!v.wheel(-40));
+    assert!(v.wheel(-40));
+    assert_eq!(v.selected, ui::PAGE);
+    assert!(v.wheel(120));
+    assert_eq!(v.selected, 0);
+    assert!(v.wheel(i16::MIN));
+    assert_eq!(v.selected, ui::PAGE);
+    v.choose(2);
+    v.activate(Some(Hit::Launch));
+    assert!(v.confirm);
+    assert!(!v.wheel(-120));
+    assert_eq!(v.selected, 2);
+    v.activate(Some(Hit::Launch));
+    assert!(v.status.busy());
+    assert!(!v.wheel(-120));
+    assert_eq!(v.selected, 2);
+    v.change_status(State::Closed);
+    assert!(v.wheel(-120));
+    assert_eq!(v.selected, ui::PAGE);
+    v.choose(PACKAGES.len() - 1);
+    assert!(!v.wheel(-120));
+    assert_eq!(v.selected, PACKAGES.len() - 1);
 }

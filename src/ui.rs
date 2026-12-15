@@ -57,6 +57,7 @@ pub struct View {
     pub hover: Option<Hit>,
     pub focus: Option<Hit>,
     pub denied_close: bool,
+    wheel_remainder: i32,
 }
 
 impl View {
@@ -70,6 +71,7 @@ impl View {
             hover: None,
             focus: None,
             denied_close: false,
+            wheel_remainder: 0,
         }
     }
     fn pages(&self) -> usize {
@@ -134,10 +136,29 @@ impl View {
             }],
         );
     }
+    /// Accumulate high-resolution trackpad ticks instead of jumping a whole
+    /// page for every tiny movement. Each wheel message moves at most one page.
+    pub fn wheel(&mut self, delta: i16) -> bool {
+        if self.confirm || self.status.busy() {
+            self.wheel_remainder = 0;
+            return false;
+        }
+        let movement = self.wheel_remainder + i32::from(delta);
+        self.wheel_remainder = movement % 120;
+        let nav = match movement {
+            120.. => Hit::Previous,
+            ..=-120 => Hit::Next,
+            _ => return false,
+        };
+        let before = self.selected;
+        self.activate(Some(nav));
+        before != self.selected
+    }
     pub fn choose(&mut self, i: usize) {
         if i >= self.packages.len() || self.confirm || self.status.busy() {
             return;
         }
+        self.wheel_remainder = 0;
         self.selected = i;
         self.status = State::Idle;
         self.hover = None;
@@ -148,6 +169,10 @@ impl View {
             return ResultAction::None;
         }
         self.hover = None;
+        // Only the two explicit dialog controls may act while a warning is open.
+        if self.confirm && !matches!(hit, Some(Hit::Launch | Hit::Back)) {
+            return ResultAction::None;
+        }
         match hit {
             Some(Hit::Entry(i)) if self.range().contains(&i) => self.choose(i),
             Some(Hit::Previous) if self.page() > 0 => self.choose((self.page() - 1) * PAGE),
@@ -155,6 +180,7 @@ impl View {
                 self.choose((self.page() + 1) * PAGE)
             }
             Some(Hit::Launch) => {
+                self.wheel_remainder = 0;
                 if !self.confirm && self.current().icon == "vpn" {
                     self.confirm = true;
                     self.focus = Some(Hit::Back);
@@ -191,7 +217,7 @@ impl View {
         }
     }
     fn selected_color(&self) -> C {
-        tint(self.current().icon)
+        package_tint(self.current())
     }
 
     pub fn paint(&self, p: &Painter) {
@@ -203,24 +229,46 @@ impl View {
         p.circle_filled(pos2(34., 38.), 4., BLUE);
         mono(p, 47., 38., 13., "Q W A N     /     O R B I T", BLUE);
         txt(p, 28., 82., 34., "Orbit Installer", LIGHT);
-        txt(p, 30., 119., 15., "Автономный комплект", MID);
+        txt(
+            p,
+            30.,
+            119.,
+            15.,
+            &format!("Автономный комплект · {} программ", self.packages.len()),
+            MID,
+        );
         p.line_segment(
             [pos2(29., 483.), pos2(311., 483.)],
             Stroke::new(1.0_f32, C::from_rgb(53, 63, 82)),
         );
         txt(p, 29., 509., 16., "Каждая установка отдельно.", LIGHT);
         txt(p, 29., 533., 15., "Без загрузок и фоновых задач.", MID);
-        mono(p, 29., 565., 12., "WIN  x64   /   1.0.0", BLUE);
+        mono(p, 29., 565., 12., "WIN  x64   /   1.1.0", BLUE);
         if self.confirm {
             self.paint_warning(p)
         } else {
-            txt(p, 373., 40., 28., "Приложения", LIGHT);
+            txt(
+                p,
+                373.,
+                40.,
+                28.,
+                if self.page() == 0 {
+                    "Приложения"
+                } else {
+                    "Утилиты"
+                },
+                LIGHT,
+            );
             txt(
                 p,
                 374.,
                 73.,
                 15.,
-                "Выберите программу, чтобы открыть её мастер установки.",
+                if self.pages() > 1 {
+                    "Листайте колёсиком, кнопками сверху или Page Up / Page Down."
+                } else {
+                    "Выберите программу, чтобы открыть её мастер установки."
+                },
                 MID,
             );
             if self.pages() > 1 {
@@ -294,7 +342,16 @@ impl View {
                 },
                 false,
             );
-            if matches!(self.current().icon, "pulse" | "browser") {
+            if tool_mark(self.current().id).is_some() {
+                txt(
+                    p,
+                    375.,
+                    568.,
+                    12.5,
+                    "Программа для терминала. После установки откройте START.txt.",
+                    MID,
+                );
+            } else if matches!(self.current().icon, "pulse" | "browser") {
                 txt(
                     p,
                     375.,
@@ -363,7 +420,7 @@ impl View {
         let b = row(i);
         let y = b.center().y;
         let active = i == self.selected;
-        let selected = tint(package.icon);
+        let selected = package_tint(package);
         let hovered = self.hover == Some(Hit::Entry(i));
         let fill = if active {
             mix(C::from_rgb(23, 26, 34), selected, 0.11)
@@ -396,7 +453,17 @@ impl View {
             Stroke::new(1.0_f32, mix(EDGE, selected, 0.35)),
             StrokeKind::Inside,
         );
-        icon(p, mark.center(), package.icon, selected);
+        if let Some((monogram, _)) = tool_mark(package.id) {
+            p.text(
+                mark.center(),
+                Align2::CENTER_CENTER,
+                monogram,
+                FontId::monospace(17.),
+                selected,
+            );
+        } else {
+            icon(p, mark.center(), package.icon, selected);
+        }
         fit(p, 448., y - 11., 18.5, 340., package.name, LIGHT);
         fit(p, 448., y + 13., 14., 313., package.description, MID);
         right(
@@ -410,7 +477,7 @@ impl View {
         let size = if package.bytes.is_empty() {
             String::from("—")
         } else {
-            format!("{:.1} МБ", package.bytes.len() as f64 / 1048576.).replace('.', ",")
+            format!("{:.1} МиБ", package.bytes.len() as f64 / 1048576.).replace('.', ",")
         };
         right(p, 852., y + 13., 13., &size, MID);
         let dot = pos2(882., y);
@@ -488,6 +555,13 @@ fn mix(a: C, b: C, f: f32) -> C {
         channel(a.g(), b.g()),
         channel(a.b(), b.b()),
     )
+}
+// Source catalog order stays independent of these optional visual accents.
+include!("../assets/toolmarks.rs");
+fn package_tint(pkg: &Package) -> C {
+    tool_mark(pkg.id)
+        .map(|(_, color)| color)
+        .unwrap_or_else(|| tint(pkg.icon))
 }
 fn tint(icon: &str) -> C {
     match icon {

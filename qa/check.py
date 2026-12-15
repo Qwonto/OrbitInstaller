@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 LOCK = ROOT / "qa" / "release.json"
-BINARY = "OrbitInstaller-1.0.0-Setup.exe"
+BINARY = "OrbitInstaller-1.1.0-Setup.exe"
 
 
 def require(ok, text):

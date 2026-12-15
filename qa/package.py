@@ -7,8 +7,8 @@ from check import ROOT, BINARY, inspect, read, require
 DEST = ROOT / "dist"
 SOURCE = DEST / BINARY.replace("-Setup.exe", "-source.zip")
 files = [".gitattributes", ".gitignore", "Cargo.toml", "Cargo.lock", "README.md", "build.rs",
-         "assets/art.rs", "assets/catalog.tsv", "assets/orbit.manifest", "assets/orbit.rc",
-         "assets/NOTICES.txt", "docs/build.md", "docs/preview.png", "docs/vpn.png",
+         "assets/art.rs", "assets/toolmarks.rs", "assets/catalog.tsv", "assets/orbit.manifest", "assets/orbit.rc",
+         "assets/NOTICES.txt", "docs/build.md", "docs/preview.png", "docs/vpn.png", "docs/tools.png",
          "qa/check.py", "qa/notices.py", "qa/package.py", "qa/release.json"]
 files += [f"src/{name}.rs" for name in ("catalog", "main", "raster", "stage", "tests", "ui", "window")]
 
