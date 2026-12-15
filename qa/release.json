@@ -1,92 +1,17 @@
 {
-  "file": "OrbitInstaller-1.1.0-Setup.exe",
-  "size": 65300992,
-  "sha256": "223c73ad27c75f94dc701d4c19565b43a4a7af3d609901b60c3bbf4c8976a0bd",
+  "file": "OrbitInstaller-1.2.0-Setup.exe",
+  "size": 32277504,
+  "sha256": "d2bcc18c8e2c151436a9a32a20bb60279525627079710418d037fb49b27a2ccd",
   "packages": {
     "OrbitDesk-0.4.0-Setup.exe": {
-      "offset": 3817848,
+      "offset": 4184694,
       "size": 2639360,
       "sha256": "d311b92ae2a66e13da152760cee159ccfb5334b87a8f0648e0ab46e7d1c86773"
     },
-    "OrbitPulse-0.2.2-Setup.exe": {
-      "offset": 6457337,
-      "size": 3913216,
-      "sha256": "abd8f09c3d33c9f9bc9bf1df647fd20c951869fc52b64faa68ee8cfc6decd209"
-    },
     "OrbitVPN-0.3.8-Setup.exe": {
-      "offset": 10370655,
+      "offset": 6824156,
       "size": 24745472,
       "sha256": "72340aaccc8548db52723f32de1e7121ef72b6f530d5ea2aa1f8d8e0336bb99a"
-    },
-    "QwanBrowser-0.2.0-Setup.exe": {
-      "offset": 35116255,
-      "size": 2910720,
-      "sha256": "a8ba677926bf6a59a9ee38b98519a2fa939a9358302fa20b153b1cec70bf1308"
-    },
-    "OrbitCsvContract-0.1.0-Setup.exe": {
-      "offset": 38027115,
-      "size": 1829376,
-      "sha256": "411f86221faea4b1aab22d6b51773870229e4ed66294e18e581c780bd791f31b"
-    },
-    "OrbitPhotoSequence-0.1.0-Setup.exe": {
-      "offset": 39856612,
-      "size": 1820160,
-      "sha256": "914d193307a8a83616cb0a208ac99947ade091f3071903166611b4fadfba434b"
-    },
-    "OrbitFontPairCheck-0.1.0-Setup.exe": {
-      "offset": 41676890,
-      "size": 2499072,
-      "sha256": "f10279151e24ad4316d3b6d0c23fd7316aa4ec2992ab56281c202683655e6570"
-    },
-    "OrbitArchivePlan-0.1.0-Setup.exe": {
-      "offset": 44176091,
-      "size": 2427392,
-      "sha256": "7fff84695cbe9cc8f1e2fc82bd0a8a825ec0cbb4b9fd15096163685844e01b03"
-    },
-    "OrbitTzOverlap-0.1.0-Setup.exe": {
-      "offset": 46603601,
-      "size": 1810432,
-      "sha256": "42bba450ee174f0944520e19ec823a55ed5e446bdd3cfce3c7993d00c21b2f2c"
-    },
-    "OrbitReceiptSplit-0.1.0-Setup.exe": {
-      "offset": 48414164,
-      "size": 1836032,
-      "sha256": "ffc993e1eb1897a038a62fbddb6fc5e72d819bb1fe391a19401ee8e237eb54de"
-    },
-    "OrbitPrintGrid-0.1.0-Setup.exe": {
-      "offset": 50250313,
-      "size": 1874944,
-      "sha256": "9f5c9bb22158668eb4b3cc6f9f6f6bd98efd260af36edab19b0247406f123191"
-    },
-    "OrbitPasteTable-0.1.0-Setup.exe": {
-      "offset": 52125368,
-      "size": 1848320,
-      "sha256": "5f8e3abd24164b1798999f7034985d700ec375c774e835d4f1d783e4522900f5"
-    },
-    "OrbitSubtitleShift-0.1.0-Setup.exe": {
-      "offset": 53973818,
-      "size": 2411520,
-      "sha256": "b1ae54042361598ea6a74328289a5e0c880c1cc280afc87865060aeadebb4ac4"
-    },
-    "OrbitMarkdownAssets-0.1.0-Setup.exe": {
-      "offset": 56385469,
-      "size": 2440704,
-      "sha256": "58ad998fa699d65e224685c7a1bdbb549b59db8dbadf712bc8b9773921e595a8"
-    },
-    "OrbitChapterClock-0.1.0-Setup.exe": {
-      "offset": 58826292,
-      "size": 1789440,
-      "sha256": "a1807d950cc09dc9bea81dab72ff7703a9d0fe7aebe1397dd1b70c7827e56aec"
-    },
-    "OrbitCutList-0.1.0-Setup.exe": {
-      "offset": 60615847,
-      "size": 1798144,
-      "sha256": "7ca7b9647ac748356b9af6f979e2d4e2ce80e21f7d9ee5ede5d048978a0bfc5e"
-    },
-    "OrbitManifestDiff-0.1.0-Setup.exe": {
-      "offset": 62414104,
-      "size": 1809920,
-      "sha256": "41689f26e006ad188d79b24752f88698e824dfbe79c4bd6a7aa94b12ec274902"
     }
   }
 }

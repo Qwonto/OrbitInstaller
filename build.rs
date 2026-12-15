@@ -56,6 +56,26 @@ fn main() {
         build_resources(&out);
     }
     let entries = catalog::parse(include_str!("assets/catalog.tsv")).expect("catalog invalid");
+    let required = [
+        (
+            "OrbitDesk-0.4.0-Setup.exe",
+            "d311b92ae2a66e13da152760cee159ccfb5334b87a8f0648e0ab46e7d1c86773",
+        ),
+        (
+            "OrbitVPN-0.3.8-Setup.exe",
+            "72340aaccc8548db52723f32de1e7121ef72b6f530d5ea2aa1f8d8e0336bb99a",
+        ),
+    ];
+    assert_eq!(
+        entries.len(),
+        required.len(),
+        "this release supports exactly the two pinned payloads"
+    );
+    for (p, (filename, hex)) in entries.iter().zip(required) {
+        assert_eq!(p.filename, filename, "unapproved payload filename");
+        let digest: String = p.digest.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(digest, hex, "unapproved payload checksum");
+    }
     let mut output = String::from("static PACKAGES:&[Package]=&[\n");
     for p in entries {
         let path = Path::new("payloads").join(p.filename);

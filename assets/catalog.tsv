@@ -1,18 +1,3 @@
 # id | display name | version | filename | sha256 | icon | notice
 orbitdesk	Orbit Desk	0.4.0	OrbitDesk-0.4.0-Setup.exe	d311b92ae2a66e13da152760cee159ccfb5334b87a8f0648e0ab46e7d1c86773	desk	Координация задач Codex CLI и Claude Code.
-orbitpulse	Orbit Pulse	0.2.2	OrbitPulse-0.2.2-Setup.exe	abd8f09c3d33c9f9bc9bf1df647fd20c951869fc52b64faa68ee8cfc6decd209	pulse	Мониторинг компьютера, сети и задержек.
 orbitvpn	OrbitVPN	0.3.8	OrbitVPN-0.3.8-Setup.exe	72340aaccc8548db52723f32de1e7121ef72b6f530d5ea2aa1f8d8e0336bb99a	vpn	VLESS-клиент для своей подписки.
-qwanbrowser	Qwan Browser	0.2.0	QwanBrowser-0.2.0-Setup.exe	a8ba677926bf6a59a9ee38b98519a2fa939a9358302fa20b153b1cec70bf1308	browser	Вкладки, история и выбор поисковика.
-orbitcsvcontract	CSV Contract	0.1.0	OrbitCsvContract-0.1.0-Setup.exe	411f86221faea4b1aab22d6b51773870229e4ed66294e18e581c780bd791f31b	app	Проверка структуры и данных выгрузки CSV
-orbitphotosequence	Photo Sequence	0.1.0	OrbitPhotoSequence-0.1.0-Setup.exe	914d193307a8a83616cb0a208ac99947ade091f3071903166611b4fadfba434b	app	Пропуски в сериях и пары RAW / JPEG
-orbitfontpaircheck	Font Pair Check	0.1.0	OrbitFontPairCheck-0.1.0-Setup.exe	f10279151e24ad4316d3b6d0c23fd7316aa4ec2992ab56281c202683655e6570	app	Проверка шрифтов для макета
-orbitarchiveplan	Archive Plan	0.1.0	OrbitArchivePlan-0.1.0-Setup.exe	7fff84695cbe9cc8f1e2fc82bd0a8a825ec0cbb4b9fd15096163685844e01b03	app	Имена и конфликты путей до распаковки
-orbittzoverlap	TZ Overlap	0.1.0	OrbitTzOverlap-0.1.0-Setup.exe	42bba450ee174f0944520e19ec823a55ed5e446bdd3cfce3c7993d00c21b2f2c	app	Рабочие часы разных часовых поясов
-orbitreceiptsplit	Receipt Split	0.1.0	OrbitReceiptSplit-0.1.0-Setup.exe	ffc993e1eb1897a038a62fbddb6fc5e72d819bb1fe391a19401ee8e237eb54de	app	Счёт на компанию с точностью до цента
-orbitprintgrid	Print Grid	0.1.0	OrbitPrintGrid-0.1.0-Setup.exe	9f5c9bb22158668eb4b3cc6f9f6f6bd98efd260af36edab19b0247406f123191	app	Печатная разметка SVG в миллиметрах
-orbitpastetable	Paste Table	0.1.0	OrbitPasteTable-0.1.0-Setup.exe	5f8e3abd24164b1798999f7034985d700ec375c774e835d4f1d783e4522900f5	app	Из электронной таблицы в Markdown
-orbitsubtitleshift	Subtitle Shift	0.1.0	OrbitSubtitleShift-0.1.0-Setup.exe	b1ae54042361598ea6a74328289a5e0c880c1cc280afc87865060aeadebb4ac4	app	Синхронизация дорожки субтитров SRT
-orbitmarkdownassets	Markdown Assets	0.1.0	OrbitMarkdownAssets-0.1.0-Setup.exe	58ad998fa699d65e224685c7a1bdbb549b59db8dbadf712bc8b9773921e595a8	app	Проверка ссылок в документах Markdown
-orbitchapterclock	Chapter Clock	0.1.0	OrbitChapterClock-0.1.0-Setup.exe	a1807d950cc09dc9bea81dab72ff7703a9d0fe7aebe1397dd1b70c7827e56aec	app	Проверка и разметка глав видео
-orbitcutlist	Cut List	0.1.0	OrbitCutList-0.1.0-Setup.exe	7ca7b9647ac748356b9af6f979e2d4e2ce80e21f7d9ee5ede5d048978a0bfc5e	app	Раскрой реек с учётом ширины пропила
-orbitmanifestdiff	Manifest Diff	0.1.0	OrbitManifestDiff-0.1.0-Setup.exe	41689f26e006ad188d79b24752f88698e824dfbe79c4bd6a7aa94b12ec274902	app	Сравнение двух списков SHA-256

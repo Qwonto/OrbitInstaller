@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 LOCK = ROOT / "qa" / "release.json"
-BINARY = "OrbitInstaller-1.1.0-Setup.exe"
+BINARY = "OrbitInstaller-1.2.0-Setup.exe"
 
 
 def require(ok, text):
@@ -35,7 +35,10 @@ def catalog():
         require(re.fullmatch(r"[a-f0-9]{64}", digest), "Bad digest")
         require(name not in found, "Duplicate file")
         found[name] = digest
-    require(1 <= len(found) <= 64, "Bad catalog length")
+    require(found == {
+        "OrbitDesk-0.4.0-Setup.exe": "d311b92ae2a66e13da152760cee159ccfb5334b87a8f0648e0ab46e7d1c86773",
+        "OrbitVPN-0.3.8-Setup.exe": "72340aaccc8548db52723f32de1e7121ef72b6f530d5ea2aa1f8d8e0336bb99a",
+    }, "This release must contain only the two pinned original installers")
     return found
 
 

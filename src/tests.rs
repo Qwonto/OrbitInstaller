@@ -4,7 +4,9 @@ use stage::{Fault, State};
 use ui::{Hit, ResultAction, View};
 
 fn test_packages() -> &'static [Package] {
-    assert!(PACKAGES.len() >= 4);
+    assert_eq!(PACKAGES.len(), 2);
+    assert_eq!(PACKAGES[0].id, "orbitdesk");
+    assert_eq!(PACKAGES[1].id, "orbitvpn");
     PACKAGES
 }
 #[test]
@@ -21,12 +23,7 @@ fn preview() {
         );
         std::fs::create_dir_all("qa").unwrap();
         r.write_png("qa/preview.png");
-        for start in (ui::PAGE..PACKAGES.len()).step_by(ui::PAGE) {
-            v.choose(start);
-            r.render(&v);
-            r.write_png(&format!("qa/tools-{}.png", start / ui::PAGE));
-        }
-        v.choose(2);
+        v.choose(1);
         v.activate(Some(Hit::Launch));
         r.render(&v);
         r.write_png("qa/vpn-confirm.png");
@@ -40,8 +37,8 @@ fn preview() {
 #[test]
 fn selection_is_not_installation() {
     let mut v = View::new(test_packages());
-    for i in 0..4 {
-        let hit = v.hit(pos2(492., 130. + 84. * i as f32));
+    for i in [1, 0] {
+        let hit = v.hit(ui::row(i, true).center());
         assert_eq!(hit, Some(Hit::Entry(i)));
         assert_eq!(v.activate(hit), ResultAction::None);
         assert_eq!(v.selected, i);
@@ -49,7 +46,7 @@ fn selection_is_not_installation() {
     }
     let h = v.hit(pos2(748., 520.));
     assert_eq!(h, Some(Hit::Launch));
-    assert_eq!(v.activate(h), ResultAction::Open(3));
+    assert_eq!(v.activate(h), ResultAction::Open(0));
     assert!(v.hit(pos2(748., 520.)).is_none());
     assert_eq!(v.activate(h), ResultAction::None);
     v.change_status(State::Running);
@@ -61,7 +58,7 @@ fn selection_is_not_installation() {
 #[test]
 fn vpn_warning_is_explicit() {
     let mut v = View::new(test_packages());
-    v.choose(2);
+    v.choose(1);
     assert_eq!(v.activate(Some(Hit::Launch)), ResultAction::None);
     assert!(v.confirm);
     assert_eq!(v.focus, Some(Hit::Back));
@@ -74,7 +71,7 @@ fn vpn_warning_is_explicit() {
     assert!(!v.confirm);
     v.activate(Some(Hit::Launch));
     v.tab(false);
-    assert_eq!(v.activate(v.focus), ResultAction::Open(2));
+    assert_eq!(v.activate(v.focus), ResultAction::Open(1));
     assert_eq!(v.status, State::Verifying);
 }
 #[test]
@@ -111,57 +108,47 @@ fn locked_build_matches_catalog() {
 }
 
 #[test]
-fn shipped_catalog_all_rows_and_pages() {
+fn shipped_catalog_exactly_two_visible_nonoverlapping_rows() {
     let mut v = View::new(test_packages());
-    let pages = PACKAGES.len().div_ceil(ui::PAGE);
-    for page in 0..pages {
-        let start = page * ui::PAGE;
-        let end = (start + ui::PAGE).min(PACKAGES.len());
-        assert_eq!(v.selected, start);
-        assert_eq!(v.hit(pos2(855., 43.)), (page > 0).then_some(Hit::Previous));
-        assert_eq!(
-            v.hit(pos2(895., 43.)),
-            (page + 1 < pages).then_some(Hit::Next)
-        );
-        for row in 0..ui::PAGE {
-            let item = start + row;
-            let hit = v.hit(pos2(500., 131. + 84. * row as f32));
-            assert_eq!(hit, (item < end).then_some(Hit::Entry(item)));
-            if item >= end {
-                continue;
-            }
-            assert_eq!(v.activate(hit), ResultAction::None);
-            assert_eq!(v.selected, item);
-            if item >= 4 {
-                assert_eq!(PACKAGES[item].icon, "app");
-                assert_eq!(v.activate(Some(Hit::Launch)), ResultAction::Open(item));
-                assert_eq!(v.activate(Some(Hit::Previous)), ResultAction::None);
-                assert_eq!(v.selected, item);
-                v.change_status(State::Closed);
-            }
-        }
-        assert_eq!(v.activate(Some(Hit::Next)), ResultAction::None);
-    }
-    assert_eq!(v.selected, PACKAGES.len() - 1);
-    for page in (0..pages - 1).rev() {
-        assert_eq!(v.activate(Some(Hit::Previous)), ResultAction::None);
-        assert_eq!(v.selected, page * ui::PAGE);
-    }
+    let a = ui::row(0, true);
+    let b = ui::row(1, true);
+    assert!(a.bottom() < b.top() && b.bottom() < 374.);
+    assert!(a.left() >= 0. && a.right() <= ui::W as f32);
+    assert!(b.left() >= 0. && b.right() <= ui::W as f32);
+    assert_eq!(v.hit(a.center()), Some(Hit::Entry(0)));
+    assert_eq!(v.hit(b.center()), Some(Hit::Entry(1)));
+    assert_eq!(v.hit(pos2(500., (a.bottom() + b.top()) / 2.)), None);
+    assert_eq!(v.hit(pos2(500., 402.)), None);
+    assert_eq!(v.hit(pos2(855., 43.)), None);
+    assert_eq!(v.hit(pos2(895., 43.)), None);
+    assert_eq!(v.activate(Some(Hit::Next)), ResultAction::None);
+    assert_eq!(v.activate(Some(Hit::Previous)), ResultAction::None);
+    assert_eq!(v.activate(Some(Hit::Entry(2))), ResultAction::None);
+    assert!(!v.wheel(-120));
+    assert_eq!(v.selected, 0);
+    v.tab(false);
+    assert_eq!(v.focus, Some(Hit::Entry(0)));
+    v.tab(false);
+    assert_eq!(v.focus, Some(Hit::Entry(1)));
+    v.tab(false);
+    assert_eq!(v.focus, Some(Hit::Launch));
+    v.tab(false);
+    assert_eq!(v.focus, Some(Hit::Entry(0)));
 }
 
 #[test]
 fn modal_navigation_cannot_change_package() {
     let mut v = View::new(test_packages());
-    v.choose(2);
+    v.choose(1);
     assert_eq!(v.activate(Some(Hit::Launch)), ResultAction::None);
     for h in [Hit::Next, Hit::Previous, Hit::Entry(0)] {
         assert_eq!(v.activate(Some(h)), ResultAction::None);
         assert!(v.confirm);
-        assert_eq!(v.selected, 2);
+        assert_eq!(v.selected, 1);
     }
     assert_eq!(v.activate(Some(Hit::Back)), ResultAction::None);
     assert!(!v.confirm);
-    assert_eq!(v.selected, 2);
+    assert_eq!(v.selected, 1);
 }
 
 #[test]
@@ -196,7 +183,10 @@ fn pagination_never_opens_on_hidden_or_disabled_controls() {
 
 #[test]
 fn precision_scroll_respects_detents_and_modal_lock() {
-    let mut v = View::new(test_packages());
+    let (desk, vpn) = (test_packages()[0], test_packages()[1]);
+    let expanded =
+        Box::leak(vec![desk, vpn, desk, desk, desk, desk, desk, desk, desk].into_boxed_slice());
+    let mut v = View::new(expanded);
     assert!(!v.wheel(120));
     assert!(!v.wheel(-40));
     assert!(!v.wheel(-40));
@@ -206,19 +196,19 @@ fn precision_scroll_respects_detents_and_modal_lock() {
     assert_eq!(v.selected, 0);
     assert!(v.wheel(i16::MIN));
     assert_eq!(v.selected, ui::PAGE);
-    v.choose(2);
+    v.choose(1);
     v.activate(Some(Hit::Launch));
     assert!(v.confirm);
     assert!(!v.wheel(-120));
-    assert_eq!(v.selected, 2);
+    assert_eq!(v.selected, 1);
     v.activate(Some(Hit::Launch));
     assert!(v.status.busy());
     assert!(!v.wheel(-120));
-    assert_eq!(v.selected, 2);
+    assert_eq!(v.selected, 1);
     v.change_status(State::Closed);
     assert!(v.wheel(-120));
     assert_eq!(v.selected, ui::PAGE);
-    v.choose(PACKAGES.len() - 1);
+    v.choose(expanded.len() - 1);
     assert!(!v.wheel(-120));
-    assert_eq!(v.selected, PACKAGES.len() - 1);
+    assert_eq!(v.selected, expanded.len() - 1);
 }

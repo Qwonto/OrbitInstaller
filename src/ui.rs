@@ -14,8 +14,12 @@ const MINT: C = C::from_rgb(116, 225, 199);
 fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
     Rect::from_min_size(pos2(x, y), vec2(w, h))
 }
-fn row(i: usize) -> Rect {
-    rect(373., 98. + (i % PAGE) as f32 * 84., 538., 75.)
+pub(crate) fn row(i: usize, compact: bool) -> Rect {
+    if compact {
+        rect(373., 106. + i as f32 * 132., 538., 112.)
+    } else {
+        rect(373., 98. + (i % PAGE) as f32 * 84., 538., 75.)
+    }
 }
 fn previous_button() -> Rect {
     rect(841., 28., 30., 30.)
@@ -107,7 +111,9 @@ impl View {
         if self.page() + 1 < self.pages() && next_button().contains(p) {
             return Some(Hit::Next);
         }
-        self.range().find(|&i| row(i).contains(p)).map(Hit::Entry)
+        self.range()
+            .find(|&i| row(i, self.packages.len() == 2).contains(p))
+            .map(Hit::Entry)
     }
     pub fn tab(&mut self, back: bool) {
         if self.status.busy() {
@@ -217,7 +223,7 @@ impl View {
         }
     }
     fn selected_color(&self) -> C {
-        package_tint(self.current())
+        tint(self.current().icon)
     }
 
     pub fn paint(&self, p: &Painter) {
@@ -229,36 +235,18 @@ impl View {
         p.circle_filled(pos2(34., 38.), 4., BLUE);
         mono(p, 47., 38., 13., "Q W A N     /     O R B I T", BLUE);
         txt(p, 28., 82., 34., "Orbit Installer", LIGHT);
-        txt(
-            p,
-            30.,
-            119.,
-            15.,
-            &format!("Автономный комплект · {} программ", self.packages.len()),
-            MID,
-        );
+        txt(p, 30., 119., 15., "Автономный комплект · 2 программы", MID);
         p.line_segment(
             [pos2(29., 483.), pos2(311., 483.)],
             Stroke::new(1.0_f32, C::from_rgb(53, 63, 82)),
         );
         txt(p, 29., 509., 16., "Каждая установка отдельно.", LIGHT);
         txt(p, 29., 533., 15., "Без загрузок и фоновых задач.", MID);
-        mono(p, 29., 565., 12., "WIN  x64   /   1.1.0", BLUE);
+        mono(p, 29., 565., 12., "WIN  x64   /   1.2.0", BLUE);
         if self.confirm {
             self.paint_warning(p)
         } else {
-            txt(
-                p,
-                373.,
-                40.,
-                28.,
-                if self.page() == 0 {
-                    "Приложения"
-                } else {
-                    "Утилиты"
-                },
-                LIGHT,
-            );
+            txt(p, 373., 40., 28., "Приложения", LIGHT);
             txt(
                 p,
                 374.,
@@ -305,6 +293,20 @@ impl View {
             for i in self.range() {
                 self.paint_entry(p, i);
             }
+            if self.packages.len() == 2 {
+                let b = rect(374., 374., 537., 51.);
+                p.rect_filled(b, 13, C::from_rgb(25, 30, 42));
+                p.rect_stroke(b, 13, Stroke::new(1.0_f32, EDGE), StrokeKind::Inside);
+                p.circle_filled(pos2(392., 400.), 3.5, MINT);
+                txt(
+                    p,
+                    406.,
+                    400.,
+                    14.,
+                    "Оба мастера уже в комплекте. Скачивать их не нужно.",
+                    MID,
+                );
+            }
             p.line_segment(
                 [pos2(374., 452.), pos2(910., 452.)],
                 Stroke::new(1.0_f32, EDGE),
@@ -342,25 +344,6 @@ impl View {
                 },
                 false,
             );
-            if tool_mark(self.current().id).is_some() {
-                txt(
-                    p,
-                    375.,
-                    568.,
-                    12.5,
-                    "Программа для терминала. После установки откройте START.txt.",
-                    MID,
-                );
-            } else if matches!(self.current().icon, "pulse" | "browser") {
-                txt(
-                    p,
-                    375.,
-                    568.,
-                    12.5,
-                    "Для работы приложения нужен Microsoft Edge WebView2 Runtime.",
-                    MID,
-                );
-            }
         }
     }
 
@@ -417,10 +400,10 @@ impl View {
 
     fn paint_entry(&self, p: &Painter, i: usize) {
         let package = &self.packages[i];
-        let b = row(i);
+        let b = row(i, self.packages.len() == 2);
         let y = b.center().y;
         let active = i == self.selected;
-        let selected = package_tint(package);
+        let selected = tint(package.icon);
         let hovered = self.hover == Some(Hit::Entry(i));
         let fill = if active {
             mix(C::from_rgb(23, 26, 34), selected, 0.11)
@@ -453,17 +436,7 @@ impl View {
             Stroke::new(1.0_f32, mix(EDGE, selected, 0.35)),
             StrokeKind::Inside,
         );
-        if let Some((monogram, _)) = tool_mark(package.id) {
-            p.text(
-                mark.center(),
-                Align2::CENTER_CENTER,
-                monogram,
-                FontId::monospace(17.),
-                selected,
-            );
-        } else {
-            icon(p, mark.center(), package.icon, selected);
-        }
+        icon(p, mark.center(), package.icon, selected);
         fit(p, 448., y - 11., 18.5, 340., package.name, LIGHT);
         fit(p, 448., y + 13., 14., 313., package.description, MID);
         right(
@@ -555,13 +528,6 @@ fn mix(a: C, b: C, f: f32) -> C {
         channel(a.g(), b.g()),
         channel(a.b(), b.b()),
     )
-}
-// Source catalog order stays independent of these optional visual accents.
-include!("../assets/toolmarks.rs");
-fn package_tint(pkg: &Package) -> C {
-    tool_mark(pkg.id)
-        .map(|(_, color)| color)
-        .unwrap_or_else(|| tint(pkg.icon))
 }
 fn tint(icon: &str) -> C {
     match icon {

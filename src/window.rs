@@ -32,8 +32,8 @@ use windows_sys::{
 const POLL: usize = 7;
 const MOUSE_LEAVE: u32 = 0x02a3;
 const STYLE: u32 = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-const TITLE: *const u16 = w!("Orbit Installer 1.1.0");
-const CLASS: *const u16 = w!("OrbitPackagePicker110");
+const TITLE: *const u16 = w!("Orbit Installer 1.2.0");
+const CLASS: *const u16 = w!("OrbitPackagePicker120");
 struct App {
     view: View,
     renderer: Renderer,
