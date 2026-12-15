@@ -1,0 +1,9 @@
+/target/
+/dist/
+/payloads/
+*.exe
+*.dll
+*.pdb
+/qa/*.png
+__pycache__/
+*.pyc

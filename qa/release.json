@@ -1,0 +1,27 @@
+{
+  "file": "OrbitInstaller-1.0.0-Setup.exe",
+  "size": 39102976,
+  "sha256": "cc12129f991ea850a86c78d4e6d5b4425fb089114d181c80b4bdd7cbc7ccf28b",
+  "packages": {
+    "OrbitDesk-0.4.0-Setup.exe": {
+      "offset": 3813582,
+      "size": 2639360,
+      "sha256": "d311b92ae2a66e13da152760cee159ccfb5334b87a8f0648e0ab46e7d1c86773"
+    },
+    "OrbitPulse-0.2.2-Setup.exe": {
+      "offset": 6453071,
+      "size": 3913216,
+      "sha256": "abd8f09c3d33c9f9bc9bf1df647fd20c951869fc52b64faa68ee8cfc6decd209"
+    },
+    "OrbitVPN-0.3.8-Setup.exe": {
+      "offset": 10366389,
+      "size": 24745472,
+      "sha256": "72340aaccc8548db52723f32de1e7121ef72b6f530d5ea2aa1f8d8e0336bb99a"
+    },
+    "QwanBrowser-0.2.0-Setup.exe": {
+      "offset": 35111989,
+      "size": 2910720,
+      "sha256": "a8ba677926bf6a59a9ee38b98519a2fa939a9358302fa20b153b1cec70bf1308"
+    }
+  }
+}

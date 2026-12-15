@@ -1,0 +1,5 @@
+# id | display name | version | filename | sha256 | icon | notice
+orbitdesk	Orbit Desk	0.4.0	OrbitDesk-0.4.0-Setup.exe	d311b92ae2a66e13da152760cee159ccfb5334b87a8f0648e0ab46e7d1c86773	desk	Координация задач Codex CLI и Claude Code.
+orbitpulse	Orbit Pulse	0.2.2	OrbitPulse-0.2.2-Setup.exe	abd8f09c3d33c9f9bc9bf1df647fd20c951869fc52b64faa68ee8cfc6decd209	pulse	Мониторинг компьютера, сети и задержек.
+orbitvpn	OrbitVPN	0.3.8	OrbitVPN-0.3.8-Setup.exe	72340aaccc8548db52723f32de1e7121ef72b6f530d5ea2aa1f8d8e0336bb99a	vpn	VLESS-клиент для своей подписки.
+qwanbrowser	Qwan Browser	0.2.0	QwanBrowser-0.2.0-Setup.exe	a8ba677926bf6a59a9ee38b98519a2fa939a9358302fa20b153b1cec70bf1308	browser	Вкладки, история и выбор поисковика.
